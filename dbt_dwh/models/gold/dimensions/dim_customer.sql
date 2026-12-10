@@ -408,7 +408,15 @@ final_data_base AS (
         _batch_id,
 
         -- Stable version timestamp
-        _silver_created_at AS effective_from,
+        {% if is_incremental() %}
+
+            CURRENT_TIMESTAMP as effective_from,
+
+        {% else %}
+
+            created_at as effective_from,
+
+        {% endif %}
 
         '9999-12-31'::timestamp AS effective_to,
         TRUE AS is_current,
