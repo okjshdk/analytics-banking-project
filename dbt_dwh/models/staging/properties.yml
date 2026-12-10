@@ -1,0 +1,476 @@
+
+version: 2
+
+models:
+
+  # ==========================================
+  # 1. STG_ACCOUNTS
+  # ==========================================
+  - name: stg_accounts
+    columns:
+      - name: account_id
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null:
+              config:
+                severity: warn
+
+      - name: customer_id
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: branch_id
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: account_number
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: balance
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+  # ==========================================
+  # 2. STG_BRANCHES
+  # ==========================================
+  - name: stg_branches
+    columns:
+      - name: branch_id
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null:
+              config:
+                severity: warn
+
+      - name: branch_code
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: branch_name
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: country
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+  # ==========================================
+  # 3. STG_CARD_TRANSACTIONS
+  # ==========================================
+  - name: stg_card_transactions
+    columns:
+      - name: card_transaction_id
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null:
+              config:
+                severity: warn
+
+      - name: card_id
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: merchant_id
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: transaction_amount
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: transaction_datetime
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+  # ==========================================
+  # 4. STG_CARDS
+  # ==========================================
+  - name: stg_cards
+    columns:
+      - name: card_id
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null:
+              config:
+                severity: warn
+
+      - name: account_id
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: card_number
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: issued_at
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: expiry_date
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+  # ==========================================
+  # 5. STG_CORPORATE_CUSTOMER
+  # ==========================================
+  - name: stg_corporate_customer
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null:
+              config:
+                severity: warn
+
+      - name: company_name
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: tax_id
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: legal_representative
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+  # ==========================================
+  # 6. STG_CRM_CUSTOMERS
+  # ==========================================
+  - name: stg_crm_customers
+    columns:
+      - name: crm_customer_id
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null:
+              config:
+                severity: warn
+
+      - name: rm_id
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+  # ==========================================
+  # 7. STG_CURRENCIES
+  # ==========================================
+  - name: stg_currencies
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "length(currency_code) = 3"
+          config:
+            severity: warn
+
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "decimal_places >= 0"
+          config:
+            severity: warn
+
+    columns:
+      - name: currency_code
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null:
+              config:
+                severity: warn
+
+      - name: currency_name
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: decimal_places
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+  # ==========================================
+  # 8. STG_CUSTOMER_INTERACTIONS
+  # ==========================================
+  - name: stg_customer_interactions
+    columns:
+      - name: interaction_id
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null:
+              config:
+                severity: warn
+
+      - name: crm_customer_id
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+  # ==========================================
+  # 9. STG_CUSTOMERS
+  # ==========================================
+  - name: stg_customers
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "email is null or email like '%_@_%._%'"
+          config:
+            severity: warn
+
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null:
+              config:
+                severity: warn
+
+  # ==========================================
+  # 10. STG_EXCHANGE_RATES
+  # ==========================================
+  - name: stg_exchange_rates
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "exchange_rate > 0"
+          config:
+            severity: warn
+
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "from_currency <> to_currency"
+          config:
+            severity: warn
+
+    columns:
+      - name: exchange_rate_id
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null:
+              config:
+                severity: warn
+
+      - name: from_currency
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: to_currency
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: exchange_rate
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: effective_date
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+  # ==========================================
+  # 11. STG_INDIVIDUAL_CUSTOMER
+  # ==========================================
+  - name: stg_individual_customer
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "date_of_birth <= current_date"
+          config:
+            severity: warn
+
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null:
+              config:
+                severity: warn
+
+      - name: full_name
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: date_of_birth
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: national_id
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+  # ==========================================
+  # 12. STG_MERCHANTS
+  # ==========================================
+  - name: stg_merchants
+    columns:
+      - name: merchant_id
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null:
+              config:
+                severity: warn
+
+      - name: merchant_name
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+  # ==========================================
+  # 13. STG_RELATIONSHIP_MANAGERS
+  # ==========================================
+  - name: stg_relationship_managers
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "email is null or email like '%_@_%._%'"
+          config:
+            severity: warn
+
+    columns:
+      - name: rm_id
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null:
+              config:
+                severity: warn
+
+      - name: employee_code
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: full_name
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+  # ==========================================
+  # 14. STG_TRANSACTIONS
+  # ==========================================
+  - name: stg_transactions
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "transaction_amount > 0"
+          config:
+            severity: warn
+
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "length(currency) = 3"
+          config:
+            severity: warn
+
+    columns:
+      - name: transaction_id
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null:
+              config:
+                severity: warn
+
+      - name: account_id
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: transaction_amount
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: currency
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: transaction_datetime
+        data_tests:
+          - not_null:
+              config:
+                severity: warn

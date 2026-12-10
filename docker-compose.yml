@@ -1,0 +1,280 @@
+x-airflow-common: &airflow-common
+  image: analytics-banking-project-airflow:1.0.0
+
+  build:
+    context: ./airflow
+    dockerfile: Dockerfile
+
+  environment:
+    # Executor
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+
+    # Metadata database
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: >-
+      postgresql+psycopg2://${AIRFLOW_DB_USER}:${AIRFLOW_DB_PASSWORD}@airflow-db:5432/${AIRFLOW_DB_NAME}
+
+    # Airflow 3 internal task execution API
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-api-server:8080/execution/
+
+    # API authentication
+    AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_JWT_SECRET}
+    AIRFLOW__API_AUTH__JWT_ISSUER: airflow
+    AIRFLOW__API__SECRET_KEY: ${AIRFLOW_API_SECRET_KEY}
+
+    # Core
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    AIRFLOW__CORE__PARALLELISM: "4"
+    AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: "4"
+    AIRFLOW__CORE__MAX_ACTIVE_RUNS_PER_DAG: "1"
+
+    # Scheduler
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+
+    # Timezone
+    TZ: Asia/Ho_Chi_Minh
+    
+    DBT_TARGET: airflow
+
+    # Source databases
+    CORE_DB_HOST: ${CORE_DB_HOST}
+    CORE_DB_NAME: ${CORE_DB_NAME}
+    CORE_DB_USER: ${CORE_DB_USER}
+    CORE_DB_PASSWORD: ${CORE_DB_PASSWORD}
+
+    CARD_DB_HOST: ${CARD_DB_HOST}
+    CARD_DB_NAME: ${CARD_DB_NAME}
+    CARD_DB_USER: ${CARD_DB_USER}
+    CARD_DB_PASSWORD: ${CARD_DB_PASSWORD}
+
+    CRM_DB_HOST: ${CRM_DB_HOST}
+    CRM_DB_NAME: ${CRM_DB_NAME}
+    CRM_DB_USER: ${CRM_DB_USER}
+    CRM_DB_PASSWORD: ${CRM_DB_PASSWORD}
+
+    # Data warehouse
+    DWH_DB_HOST: ${DWH_DB_HOST}
+    DWH_DB_NAME: ${DWH_DB_NAME}
+    DWH_DB_USER: ${DWH_DB_USER}
+    DWH_DB_PASSWORD: ${DWH_DB_PASSWORD}
+
+  volumes:
+    - ./airflow/dags:/opt/airflow/dags
+    - ./airflow/logs:/opt/airflow/logs
+    - ./airflow/config:/opt/airflow/config
+    - ./ingest:/opt/airflow/ingest
+    - ./dbt_dwh:/opt/airflow/dbt_dwh
+
+  user: "${AIRFLOW_UID:-50000}:0"
+
+  networks:
+    - banking-network
+
+  restart: unless-stopped
+
+
+services:
+
+  # ==========================================
+  # CORE BANKING DATABASE
+  # ==========================================
+  core-db:
+    image: postgres:17
+
+    environment:
+      POSTGRES_DB: ${CORE_DB_NAME}
+      POSTGRES_USER: ${CORE_DB_USER}
+      POSTGRES_PASSWORD: ${CORE_DB_PASSWORD}
+      TZ: Asia/Ho_Chi_Minh
+
+    ports:
+      - "${CORE_DB_PORT}:5432"
+
+    volumes:
+      - core_data:/var/lib/postgresql/data
+
+    networks:
+      - banking-network
+
+    restart: unless-stopped
+
+
+  # ==========================================
+  # CARD MANAGEMENT DATABASE
+  # ==========================================
+  card-db:
+    image: postgres:17
+
+    environment:
+      POSTGRES_DB: ${CARD_DB_NAME}
+      POSTGRES_USER: ${CARD_DB_USER}
+      POSTGRES_PASSWORD: ${CARD_DB_PASSWORD}
+      TZ: Asia/Ho_Chi_Minh
+
+    ports:
+      - "${CARD_DB_PORT}:5432"
+
+    volumes:
+      - card_data:/var/lib/postgresql/data
+
+    networks:
+      - banking-network
+
+    restart: unless-stopped
+
+
+  # ==========================================
+  # CRM DATABASE
+  # ==========================================
+  crm-db:
+    image: postgres:17
+
+    environment:
+      POSTGRES_DB: ${CRM_DB_NAME}
+      POSTGRES_USER: ${CRM_DB_USER}
+      POSTGRES_PASSWORD: ${CRM_DB_PASSWORD}
+      TZ: Asia/Ho_Chi_Minh
+
+    ports:
+      - "${CRM_DB_PORT}:5432"
+
+    volumes:
+      - crm_data:/var/lib/postgresql/data
+
+    networks:
+      - banking-network
+
+    restart: unless-stopped
+
+
+  # ==========================================
+  # DATA WAREHOUSE DATABASE
+  # ==========================================
+  dwh-db:
+    image: postgres:17
+    hostname: ${DWH_DB_HOST}
+
+    environment:
+      POSTGRES_DB: ${DWH_DB_NAME}
+      POSTGRES_USER: ${DWH_DB_USER}
+      POSTGRES_PASSWORD: ${DWH_DB_PASSWORD}
+      TZ: Asia/Ho_Chi_Minh
+
+    ports:
+      - "${DWH_DB_PORT}:5432"
+
+    volumes:
+      - dwh_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${DWH_DB_USER} -d ${DWH_DB_NAME}"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    networks:
+      - banking-network
+
+    restart: unless-stopped
+
+
+  # ==========================================
+  # AIRFLOW POSTGRESQL
+  # ==========================================
+  airflow-db:
+    image: postgres:17
+
+    environment:
+      POSTGRES_DB: ${AIRFLOW_DB_NAME}
+      POSTGRES_USER: ${AIRFLOW_DB_USER}
+      POSTGRES_PASSWORD: ${AIRFLOW_DB_PASSWORD}
+      TZ: Asia/Ho_Chi_Minh
+
+    volumes:
+      - airflow_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U ${AIRFLOW_DB_USER} -d ${AIRFLOW_DB_NAME}
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    networks:
+      - banking-network
+
+    restart: unless-stopped
+
+
+  # ==========================================
+  # AIRFLOW API SERVER
+  # ==========================================
+  airflow-api-server:
+    <<: *airflow-common
+
+    command: api-server
+
+    ports:
+      - "8083:8080"
+
+    depends_on:
+      airflow-db:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+
+  # ==========================================
+  # AIRFLOW SCHEDULER
+  # ==========================================
+  airflow-scheduler:
+    <<: *airflow-common
+
+    command: scheduler
+
+    depends_on:
+      airflow-db:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+
+  # ==========================================
+  # AIRFLOW DAG PROCESSOR
+  # ==========================================
+  airflow-dag-processor:
+    <<: *airflow-common
+
+    command: dag-processor
+
+    depends_on:
+      airflow-db:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+
+# ==========================================
+# PERSISTENT VOLUMES
+# ==========================================
+volumes:
+  core_data:
+  card_data:
+  crm_data:
+  dwh_data:
+  airflow_data:
+
+
+# ==========================================
+# DOCKER NETWORK
+# ==========================================
+networks:
+  banking-network:
+    driver: bridge

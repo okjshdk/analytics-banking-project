@@ -1,0 +1,426 @@
+
+version: 2
+
+models:
+
+  # ==========================================
+  # DIM ACCOUNTS
+  # ==========================================
+  - name: dim_account
+    description: "Account Dimension - SCD Type 2"
+    columns:
+      - name: account_key
+        data_tests:
+          - not_null
+          - unique
+
+      - name: account_id
+        data_tests:
+          - not_null
+
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_customers')
+                field: customer_id
+
+      - name: branch_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_branches')
+                field: branch_id
+
+      - name: hash_scd2
+        data_tests:
+          - not_null
+
+      - name: is_current
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [true, false]
+
+      - name: effective_from
+        data_tests:
+          - not_null
+
+      - name: effective_to
+        data_tests:
+          - not_null
+
+      - name: _gold_created_at
+        data_tests:
+          - not_null
+
+
+  # ==========================================
+  # DIM BRANCHES
+  # ==========================================
+  - name: dim_branch
+    columns:
+      - name: branch_key
+        data_tests:
+          - not_null
+          - unique
+
+      - name: branch_id
+        data_tests:
+          - not_null
+
+      - name: branch_code
+        data_tests:
+          - not_null
+
+      - name: branch_name
+        data_tests:
+          - not_null
+
+      - name: is_current
+        data_tests:
+          - not_null
+
+      - name: effective_from
+        data_tests:
+          - not_null
+
+      - name: effective_to
+        data_tests:
+          - not_null
+
+      - name: hash_scd2
+        data_tests:
+          - not_null
+
+
+  # ==========================================
+  # DIM CARDS
+  # ==========================================
+  - name: dim_card
+    columns:
+      - name: card_key
+        data_tests:
+          - not_null
+          - unique
+
+      - name: card_id
+        data_tests:
+          - not_null
+
+      - name: account_id
+        data_tests:
+          - not_null
+
+      - name: card_type
+        data_tests:
+          - not_null
+
+      - name: card_status
+        data_tests:
+          - not_null
+
+      - name: is_current
+        data_tests:
+          - not_null
+
+      - name: effective_from
+        data_tests:
+          - not_null
+
+      - name: effective_to
+        data_tests:
+          - not_null
+
+      - name: hash_scd2
+        data_tests:
+          - not_null
+
+
+  # ==========================================
+  # DIM CURRENCIES
+  # ==========================================
+  - name: dim_currency
+    columns:
+      - name: currency_code
+        data_tests:
+          - not_null
+          - unique
+
+      - name: currency_name
+        data_tests:
+          - not_null
+
+      - name: currency_numeric_code
+        data_tests:
+          - not_null
+
+      - name: currency_type
+        data_tests:
+          - not_null
+
+      - name: decimal_places
+        data_tests:
+          - not_null
+
+      - name: currency_status
+        data_tests:
+          - not_null
+
+      - name: is_active
+        data_tests:
+          - not_null
+
+
+  # ==========================================
+  # DIM CUSTOMERS
+  # ==========================================
+  - name: dim_customer
+    columns:
+      - name: customer_key
+        data_tests:
+          - not_null
+          - unique
+
+      - name: customer_id
+        data_tests:
+          - not_null
+
+      - name: cif_no
+        data_tests:
+          - not_null
+
+      - name: customer_type
+        data_tests:
+          - not_null
+
+      - name: customer_status
+        data_tests:
+          - not_null
+
+      - name: is_current
+        data_tests:
+          - not_null
+
+      - name: effective_from
+        data_tests:
+          - not_null
+
+      - name: effective_to
+        data_tests:
+          - not_null
+
+      - name: hash_scd2
+        data_tests:
+          - not_null
+
+
+  # ==========================================
+  # DIM DATE
+  # ==========================================
+  - name: dim_date
+    columns:
+      - name: date_key
+        data_tests:
+          - not_null
+          - unique
+
+      - name: full_date
+        data_tests:
+          - not_null
+          - unique
+
+
+  # ==========================================
+  # DIM MERCHANT
+  # ==========================================
+  - name: dim_merchant
+    columns:
+      - name: merchant_key
+        data_tests:
+          - not_null
+          - unique
+
+      - name: merchant_id
+        data_tests:
+          - not_null
+          - unique
+
+
+  # ==========================================
+  # DIM RELATIONSHIP MANAGER
+  # ==========================================
+  - name: dim_relationship_manager
+    columns:
+      - name: rm_key
+        data_tests:
+          - not_null
+          - unique
+
+      - name: rm_id
+        data_tests:
+          - not_null
+
+      - name: employee_code
+        data_tests:
+          - not_null
+
+      - name: effective_from
+        data_tests:
+          - not_null
+
+      - name: effective_to
+        data_tests:
+          - not_null
+
+      - name: is_current
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [true, false]
+
+      - name: hash_scd2
+        data_tests:
+          - not_null
+
+
+  # ==========================================
+  # FACT TRANSACTIONS
+  # ==========================================
+  - name: fact_transaction
+    columns:
+      - name: transaction_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: account_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_account')
+                field: account_key
+
+      - name: customer_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+
+      - name: branch_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_branch')
+                field: branch_key
+
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: transaction_amount
+        data_tests:
+          - not_null
+
+      - name: transaction_amount_vnd
+        data_tests:
+          - not_null
+
+      - name: transaction_count
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1]
+
+      - name: _silver_created_at
+        data_tests:
+          - not_null
+
+      - name: _batch_id
+        data_tests:
+          - not_null
+
+
+  # ==========================================
+  # FACT CARD TRANSACTIONS
+  # ==========================================
+  - name: fact_card_transaction
+    columns:
+      - name: card_transaction_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: card_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_card')
+                field: card_key
+
+      - name: merchant_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_merchant')
+                field: merchant_key
+
+      - name: account_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_account')
+                field: account_key
+
+      - name: customer_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+
+      - name: branch_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_branch')
+                field: branch_key
+
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: transaction_amount
+        data_tests:
+          - not_null
+
+      - name: transaction_amount_vnd
+        data_tests:
+          - not_null
+
+      - name: transaction_count
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1]
+
+      - name: _silver_created_at
+        data_tests:
+          - not_null
+
+      - name: _batch_id
+        data_tests:
+          - not_null

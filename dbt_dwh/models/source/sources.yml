@@ -1,0 +1,59 @@
+
+version: 2
+
+sources:
+  - name: bronze
+    database: "{{ env_var('DWH_DB_NAME') }}"
+    schema: bronze
+
+    tables:
+      - name: bronze_branches
+        columns: &metadata_tests
+          - name: _bronze_created_at
+            data_tests:
+              - not_null
+          - name: _batch_id
+            data_tests:
+              - not_null
+          - name: _source
+            data_tests:
+              - not_null
+
+      - name: bronze_customers
+        columns: *metadata_tests
+
+      - name: bronze_individual_customer
+        columns: *metadata_tests
+
+      - name: bronze_corporate_customer
+        columns: *metadata_tests
+
+      - name: bronze_accounts
+        columns: *metadata_tests
+
+      - name: bronze_transactions
+        columns: *metadata_tests
+
+      - name: bronze_currencies
+        columns: *metadata_tests
+
+      - name: bronze_exchange_rates
+        columns: *metadata_tests
+
+      - name: bronze_cards
+        columns: *metadata_tests
+
+      - name: bronze_merchants
+        columns: *metadata_tests
+
+      - name: bronze_card_transactions
+        columns: *metadata_tests
+
+      - name: bronze_crm_customers
+        columns: *metadata_tests
+
+      - name: bronze_customer_interactions
+        columns: *metadata_tests
+
+      - name: bronze_relationship_managers
+        columns: *metadata_tests

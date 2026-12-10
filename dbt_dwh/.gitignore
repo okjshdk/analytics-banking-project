@@ -1,0 +1,12 @@
+
+target/
+dbt_packages/
+logs/
+.env
+.user.yml
+profiles.yml
+analyses
+tests
+seeds
+snapshots
+logs

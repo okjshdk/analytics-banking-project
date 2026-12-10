@@ -1,0 +1,325 @@
+
+version: 2
+
+models:
+
+  # 1. SILVER ACCOUNTS
+  - name: silver_accounts
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "balance >= 0"
+          config:
+            severity: warn
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "closed_at is null or closed_at >= opened_at"
+          config:
+            severity: warn
+
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_customers')
+                field: customer_id
+      - name: branch_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_branches')
+                field: branch_id
+      - name: account_number
+        data_tests: [unique, not_null]
+      - name: balance
+        data_tests: [not_null]
+      - name: hash_scd2
+        data_tests: [not_null]
+      - name: _bronze_created_at
+        data_tests: [not_null]
+      - name: _silver_created_at
+        data_tests: [not_null]
+
+
+  # 2. SILVER BRANCHES
+  - name: silver_branches
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "closed_at is null or closed_at >= opened_at"
+          config:
+            severity: warn
+
+    columns:
+      - name: branch_id
+        data_tests: [unique, not_null]
+      - name: branch_code
+        data_tests: [unique, not_null]
+      - name: branch_name
+        data_tests: [not_null]
+      - name: hash_scd2
+        data_tests: [not_null]
+      - name: _bronze_created_at
+        data_tests: [not_null]
+      - name: _silver_created_at
+        data_tests: [not_null]
+
+
+  # 3. SILVER CARD TRANSACTIONS
+  - name: silver_card_transactions
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "transaction_amount > 0"
+          config:
+            severity: warn
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "length(currency) = 3"
+          config:
+            severity: warn
+
+    columns:
+      - name: card_transaction_id
+        data_tests: [unique, not_null]
+      - name: card_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_cards')
+                field: card_id
+      - name: merchant_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_merchants')
+                field: merchant_id
+      - name: transaction_type
+        data_tests: [not_null]
+      - name: transaction_amount
+        data_tests: [not_null]
+      - name: currency
+        data_tests: [not_null]
+      - name: transaction_status
+        data_tests: [not_null]
+      - name: transaction_datetime
+        data_tests: [not_null]
+      - name: _bronze_created_at
+        data_tests: [not_null]
+      - name: _silver_created_at
+        data_tests: [not_null]
+
+
+  # 4. SILVER CARDS
+  - name: silver_cards
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "expiry_date >= issued_at"
+          config:
+            severity: warn
+
+    columns:
+      - name: card_id
+        data_tests: [unique, not_null]
+      - name: account_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_accounts')
+                field: account_id
+      - name: card_number
+        data_tests: [unique, not_null]
+      - name: hash_scd2
+        data_tests: [not_null]
+      - name: _bronze_created_at
+        data_tests: [not_null]
+      - name: _silver_created_at
+        data_tests: [not_null]
+
+
+  # 5. SILVER CURRENCIES
+  - name: silver_currencies
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "length(currency_code) = 3"
+          config:
+            severity: warn
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "decimal_places >= 0"
+          config:
+            severity: warn
+
+    columns:
+      - name: currency_code
+        data_tests: [unique, not_null]
+      - name: currency_name
+        data_tests: [not_null]
+      - name: _bronze_created_at
+        data_tests: [not_null]
+      - name: _silver_created_at
+        data_tests: [not_null]
+
+
+  # 6. SILVER CUSTOMER INTERACTIONS
+  - name: silver_customer_interactions
+    columns:
+      - name: interaction_id
+        data_tests: [unique, not_null]
+      - name: crm_customer_id
+        data_tests: [not_null]
+      - name: interaction_datetime
+        data_tests: [not_null]
+      - name: _bronze_created_at
+        data_tests: [not_null]
+      - name: _silver_created_at
+        data_tests: [not_null]
+
+
+  # 7. SILVER CUSTOMER MAPPING
+  - name: silver_customer_mapping
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: cif_no
+        data_tests: [unique, not_null]
+
+
+  # 8. SILVER CUSTOMERS
+  - name: silver_customers
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: cif_no
+        data_tests: [not_null]
+      - name: hash_scd2
+        data_tests: [not_null]
+      - name: _bronze_created_at
+        data_tests: [not_null]
+      - name: _silver_created_at
+        data_tests: [not_null]
+
+
+  # 9. SILVER EXCHANGE RATES
+  - name: silver_exchange_rates
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "exchange_rate > 0"
+          config:
+            severity: warn
+
+    columns:
+      - name: exchange_rate_id
+        data_tests: [unique, not_null]
+      - name: from_currency
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_currencies')
+                field: currency_code
+      - name: to_currency
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_currencies')
+                field: currency_code
+      - name: exchange_rate
+        data_tests: [not_null]
+      - name: effective_date
+        data_tests: [not_null]
+      - name: _bronze_created_at
+        data_tests: [not_null]
+      - name: _silver_created_at
+        data_tests: [not_null]
+
+
+  # 10. SILVER MERCHANTS
+  - name: silver_merchants
+    columns:
+      - name: merchant_id
+        data_tests: [unique, not_null]
+      - name: merchant_name
+        data_tests: [not_null]
+      - name: merchant_category
+        data_tests: [not_null]
+      - name: _bronze_created_at
+        data_tests: [not_null]
+      - name: _silver_created_at
+        data_tests: [not_null]
+
+
+  # 11. SILVER RELATIONSHIP MANAGERS
+  - name: silver_relationship_managers
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "email like '%_@_%._%'"
+          config:
+            severity: warn
+
+    columns:
+      - name: rm_id
+        data_tests: [unique, not_null]
+      - name: employee_code
+        data_tests: [unique, not_null]
+      - name: full_name
+        data_tests: [not_null]
+      - name: email
+        data_tests: [not_null]
+      - name: department
+        data_tests: [not_null]
+      - name: hash_scd2
+        data_tests: [not_null]
+      - name: _bronze_created_at
+        data_tests: [not_null]
+      - name: _silver_created_at
+        data_tests: [not_null]
+
+
+  # 12. SILVER TRANSACTIONS
+  - name: silver_transactions
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "transaction_amount > 0"
+          config:
+            severity: warn
+
+    columns:
+      - name: transaction_id
+        data_tests: [unique, not_null]
+      - name: account_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_accounts')
+                field: account_id
+      - name: transaction_amount
+        data_tests: [not_null]
+      - name: currency
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_currencies')
+                field: currency_code
+      - name: transaction_datetime
+        data_tests: [not_null]
+      - name: _bronze_created_at
+        data_tests: [not_null]
+      - name: _silver_created_at
+        data_tests: [not_null]

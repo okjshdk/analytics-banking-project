@@ -1,0 +1,4 @@
+{
+    "dbt.queryLimit": 20,
+    "dbt.perspectiveTheme": "Pro Dark"
+}
