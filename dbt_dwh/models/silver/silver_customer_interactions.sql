@@ -7,7 +7,10 @@
     )
 }}
 
+-- =====================================================
 -- 01. INCREMENTAL DATA EXTRACTION
+-- =====================================================
+
 with source_data as (
 
     select
@@ -25,6 +28,7 @@ with source_data as (
         _source
 
     from {{ ref('stg_customer_interactions') }}
+
     where validation_status = 'VALID'
 
     {% if is_incremental() %}
@@ -41,7 +45,10 @@ with source_data as (
 
 ),
 
+-- =====================================================
 -- 02. DATA DEDUPLICATION
+-- =====================================================
+
 data_deduplication as (
 
     select *
@@ -65,25 +72,48 @@ data_deduplication as (
 
 ),
 
--- 03. FINAL DATA
+-- =====================================================
+-- 03. CUSTOMER MAPPING
+-- =====================================================
+
+customer_mapping as (
+
+    select
+        crm_customer_id,
+        customer_id,
+        cif_no
+
+    from {{ ref('silver_customer_mapping') }}
+
+),
+
+-- =====================================================
+-- 04. FINAL DATA
+-- =====================================================
+
 final as (
 
     select
-        interaction_id,
-        crm_customer_id,
-        interaction_type,
-        interaction_channel,
-        interaction_status,
-        interaction_datetime,
-        notes,
-        created_at,
-        updated_at,
-        _bronze_created_at,
+        i.interaction_id,
+        i.crm_customer_id,
+        cm.customer_id,
+        cm.cif_no,
+        i.interaction_type,
+        i.interaction_channel,
+        i.interaction_status,
+        i.interaction_datetime,
+        i.notes,
+        i.created_at,
+        i.updated_at,
+        i._bronze_created_at,
         CURRENT_TIMESTAMP as _silver_created_at,
-        _batch_id,
-        _source
+        i._batch_id,
+        i._source
 
-    from data_deduplication
+    from data_deduplication i
+
+    left join customer_mapping cm
+        on i.crm_customer_id = cm.crm_customer_id
 
 )
 

@@ -4,7 +4,18 @@
         materialized = 'incremental',
         unique_key = 'card_transaction_id',
         incremental_strategy = 'merge',
-        merge_exclude_columns = ['_gold_created_at']
+        merge_exclude_columns = ['_gold_created_at'],
+                indexes = [
+            {
+                'columns': ['card_transaction_id'],
+                'type': 'btree',
+                'unique': true
+            },
+            {
+                'columns': ['date_key'],
+                'type': 'btree'
+            }
+        ]
     )
 }}
 

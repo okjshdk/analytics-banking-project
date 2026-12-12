@@ -3,6 +3,16 @@
     config(
         materialized='incremental',
         incremental_strategy='append',
+                indexes = [
+            {
+                'columns': ['account_key'],
+                'type': 'btree'
+            },
+            {
+                'columns': ['account_id'],
+                'type': 'btree'
+            }
+        ],
 
         pre_hook=[
             "{% if is_incremental() %}
@@ -143,7 +153,15 @@ final_data_base AS (
         hash_scd2,
 
         -- Stable version timestamp
-        _silver_created_at AS effective_from,
+        {% if is_incremental() %}
+
+            CURRENT_TIMESTAMP as effective_from,
+
+        {% else %}
+
+            created_at as effective_from,
+
+        {% endif %}
 
         '9999-12-31'::timestamp AS effective_to,
 
