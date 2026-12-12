@@ -3,6 +3,16 @@
     config(
         materialized='incremental',
         incremental_strategy='append',
+                indexes = [
+            {
+                'columns': ['account_key'],
+                'type': 'btree'
+            },
+            {
+                'columns': ['account_id'],
+                'type': 'btree'
+            }
+        ],
 
         pre_hook=[
             "{% if is_incremental() %}

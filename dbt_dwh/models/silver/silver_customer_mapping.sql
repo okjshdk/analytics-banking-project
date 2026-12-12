@@ -1,50 +1,22 @@
 
 {{
     config(
-        materialized='incremental',
-        unique_key='customer_id',
-        incremental_strategy='merge'
+        materialized='table'
     )
 }}
 
-{% if is_incremental() %}
-
-with watermark as (
-
-    select
-        coalesce(
-            max(_bronze_created_at),
-            '1900-01-01'::timestamp
-        ) as last_bronze_created_at
-
-    from {{ this }}
-
-),
-
-{% else %}
-
-with watermark as (
-
-    select '1900-01-01'::timestamp as last_bronze_created_at
-
-),
-
-{% endif %}
-
 -- =====================================================
--- 01. INCREMENTAL CUSTOMER MAPPING
+-- 01. CUSTOMER SOURCE
 -- =====================================================
 
-
-customer_mapping_ranked as (
+with customer_ranked as (
 
     select
         customer_id,
         cif_no,
-        _bronze_created_at,
 
         row_number() over (
-            partition by customer_id
+            partition by cif_no
             order by
                 updated_at desc nulls last,
                 _bronze_created_at desc nulls last
@@ -56,25 +28,63 @@ customer_mapping_ranked as (
       and customer_id is not null
       and cif_no is not null
 
-      and _bronze_created_at > (
-          select last_bronze_created_at
-          from watermark
-      )
-
 ),
 
-customer_mapping as (
+customer as (
 
     select
         customer_id,
+        cif_no
+
+    from customer_ranked
+    where rn = 1
+
+),
+
+-- =====================================================
+-- 02. CRM CUSTOMER SOURCE
+-- =====================================================
+
+crm_customer_ranked as (
+
+    select
+        crm_customer_id,
         cif_no,
-        _bronze_created_at
 
-    from customer_mapping_ranked
+        row_number() over (
+            partition by cif_no
+            order by
+                updated_at desc nulls last
+        ) as rn
 
+    from {{ ref('stg_crm_customers') }}
+
+    where crm_customer_id is not null
+      and cif_no is not null
+
+),
+
+crm_customer as (
+
+    select
+        crm_customer_id,
+        cif_no
+
+    from crm_customer_ranked
     where rn = 1
 
 )
 
-select *
-from customer_mapping
+-- =====================================================
+-- 03. CUSTOMER MAPPING
+-- =====================================================
+
+select
+    c.cif_no,
+    c.customer_id,
+    crm.crm_customer_id
+
+from customer c
+
+inner join crm_customer crm
+    on c.cif_no = crm.cif_no

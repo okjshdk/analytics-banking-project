@@ -162,18 +162,6 @@ models:
         data_tests:
           - not_null
 
-      - name: decimal_places
-        data_tests:
-          - not_null
-
-      - name: currency_status
-        data_tests:
-          - not_null
-
-      - name: is_active
-        data_tests:
-          - not_null
-
 
   # ==========================================
   # DIM CUSTOMERS
@@ -341,14 +329,6 @@ models:
               arguments:
                 values: [1]
 
-      - name: _silver_created_at
-        data_tests:
-          - not_null
-
-      - name: _batch_id
-        data_tests:
-          - not_null
-
 
   # ==========================================
   # FACT CARD TRANSACTIONS
@@ -417,10 +397,43 @@ models:
               arguments:
                 values: [1]
 
-      - name: _silver_created_at
+
+
+  # ==========================================
+  # FACT CUSTOMER INTERACTION
+  # ==========================================
+
+  - name: fact_customer_interaction
+    columns:
+      - name: interaction_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: customer_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+
+
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: interaction_count
         data_tests:
           - not_null
 
-      - name: _batch_id
+      - name: completed_count
+        data_tests:
+          - not_null
+
+      - name: cancelled_count
         data_tests:
           - not_null
