@@ -20,7 +20,7 @@ Dữ liệu sau khi được xử lý và mô hình hóa được khai thác b�
 - Cung cấp dữ liệu đáng tin cậy, hỗ trợ ban lãnh đạo phân tích và đưa ra quyết định kinh doanh.
 
 ## 3. Kiến trúc hệ thống
-https://github.com/okjshdk/analytics-banking-project/blob/main/architecture.png
+![Architecture](./architecture.png)
 
 - Data Sources: Thu thập dữ liệu từ Core Banking, CRM và CMS.
 - Bronze Layer: Python thực hiện Extract & Load dữ liệu thô vào PostgreSQL.
