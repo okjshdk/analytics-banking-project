@@ -152,6 +152,7 @@ services:
   # ==========================================
   dwh-db:
     image: postgres:17
+    shm_size: 1gb
     hostname: ${DWH_DB_HOST}
 
     environment:
