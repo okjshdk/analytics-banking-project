@@ -57,16 +57,18 @@ Dữ liệu sau khi được xử lý và mô hình hóa được khai thác b�
 - Customer Growth Overview
 
 ## 7. Project Structure
-banking-data-warehouse/
+
+```text
+analytics-banking-project/
 │
-├── ingest/                 
+├── ingest/
 │   ├── source_config.py
 │   ├── connection.py
 │   ├── metadata_manager.py
 │   ├── extract.py
 │   ├── load.py
 │   ├── pipeline.py
-│   └── main.py               
+│   └── main.py
 │
 ├── dbt_dwh/
 │   ├── models/
@@ -77,6 +79,7 @@ banking-data-warehouse/
 │   │       ├── dimensions/
 │   │       └── facts/
 │   └── dbt_project.yml
-│             
+│
 ├── requirements.txt
 └── README.md
+```
